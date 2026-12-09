@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>오캉과 엄마 데모</title>
+<meta name="claude:search" content="부산과 오사카 명소를 도는 1대1 3D 주사위 여행 보드게임 데모입니다. 플레이어는 말을 골라 컴퓨터 엄마와 대결하며 명소를 찜하고 키워 총자산을 겨룹니다. 따뜻한 베이지 테이블 위 20칸 보드와 캐릭터 모델이 놓인 Unity WebGL 화면입니다. 모노폴리·모두의마블 계열 보드게임.">
+<style>
+/* VOICE: 가족 보드게임 상자 / IDEA: 게임판 상자 뚜껑 / PICTURE: 게임 캔버스 자체 / COLOUR: 테이블 베이지, 주황 강조 / LAYOUT: 캔버스 전체 화면 */
+html,body{margin:0;height:100%;background:#f5e3c7;overflow:hidden;font-family:"Noto Sans KR",system-ui,sans-serif;color:#2e2420}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#f5e3c7;transition:opacity .4s}
+#load h1{margin:0;font-size:52px;line-height:1.05;color:#e9622f;letter-spacing:-1px}
+#load p{margin:0;font-size:17px}
+#bar{width:min(420px,80vw);height:14px;border-radius:7px;background:#e7cfae;overflow:hidden}
+#fill{height:100%;width:0;background:#e9622f;transition:width .2s}
+#err{color:#b3261e;max-width:80vw;text-align:center;font-size:16px}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="-1"></canvas>
+<div id="load">
+  <h1>오캉과 엄마</h1>
+  <p>부산 ↔ 오사카 여행 보드게임 · 데모</p>
+  <div id="bar"><div id="fill"></div></div>
+  <p id="pct">불러오는 중… 0%</p>
+  <p id="err"></p>
+</div>
+<script>
+{
+  const canvas = document.getElementById('c');
+  const fill = document.getElementById('fill'), pct = document.getElementById('pct'), err = document.getElementById('err'), load = document.getElementById('load');
+  const b = 'Build';
+  const config = {
+    dataUrl: b + '/WebGLBuild.data',
+    frameworkUrl: b + '/WebGLBuild.framework.js',
+    codeUrl: b + '/WebGLBuild.wasm',
+    streamingAssetsUrl: 'StreamingAssets',
+    companyName: 'Dev2Div',
+    productName: '오캉과 엄마 (Demo)',
+    productVersion: '1.0',
+    showBanner: (msg, type) => { if (type === 'error') err.textContent = msg; }
+  };
+  const s = document.createElement('script');
+  s.src = b + '/WebGLBuild.loader.js';
+  s.onload = () => {
+    createUnityInstance(canvas, config, p => { fill.style.width = (p * 100) + '%'; pct.textContent = '불러오는 중… ' + Math.round(p * 100) + '%'; })
+      .then(() => { load.style.opacity = 0; setTimeout(() => load.remove(), 400); canvas.focus(); })
+      .catch(m => { err.textContent = '실행하지 못했어요: ' + m; });
+  };
+  s.onerror = () => { err.textContent = '로더 스크립트를 불러오지 못했어요.'; };
+  document.body.appendChild(s);
+  canvas.addEventListener('pointerdown', () => canvas.focus());
+}
+</script>
+</body>
+</html>
