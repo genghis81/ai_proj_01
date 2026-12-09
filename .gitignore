@@ -1,0 +1,17 @@
+# Unity
+OkanOmma_Demo/[Ll]ibrary/
+OkanOmma_Demo/[Tt]emp/
+OkanOmma_Demo/[Oo]bj/
+OkanOmma_Demo/[Bb]uild/
+OkanOmma_Demo/[Bb]uilds/
+OkanOmma_Demo/[Ll]ogs/
+OkanOmma_Demo/[Uu]ser[Ss]ettings/
+OkanOmma_Demo/*.csproj
+OkanOmma_Demo/*.sln
+OkanOmma_Demo/.vs/
+OkanOmma_Demo/.vscode/
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+.DS_Store
+Thumbs.db
