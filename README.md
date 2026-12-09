@@ -74,7 +74,21 @@ Unity 에디터에서 `OkanOmma_Demo`를 열고 메뉴 **Okan > Setup Assets**�
 | 마스코트 | `rides/vehicle_goldporing_001` |
 | 폰트 | `Arts/UI/font/NotoSansCJKkr-Medium.otf` |
 
+| 연출 텍스처 (반짝이, 꽃잎, 물거품, 충격파, 펑, 먼지, 하트, 물보라) | `Arts/이펙트/방우리/Resource/textures/b_particle001, b_petal001, b_wave001, b_circle003, b_explode001, b_smoke003, b_heart001, b_water_003` → `Assets/NAS/Effects/` |
+
 NAS에는 부산·오사카 명소 모델이 없습니다. 그래서 보드, 명소 건물, 주사위, 음식 장식은 기본 도형으로 만들었습니다.
+
+### 배경과 연출
+
+NAS에 배경 모델이 없어서 배경 모델은 Blender 5.3으로 만들었습니다. 스크립트 `OkanOmma_Demo/Tools/blender/make_scenery.py`가 모델 12종을 만들어 `Assets/Resources/Scenery/`에 FBX로 내보냅니다.
+
+```
+blender -b --factory-startup -P OkanOmma_Demo/Tools/blender/make_scenery.py -- OkanOmma_Demo/Assets/Resources/Scenery
+```
+
+- **배경**: 보드가 바다 위 모래섬에 놓여 있습니다. 왼쪽은 부산(광안대교, 해운대 빌딩, 빨간 등대, 산, 소나무), 오른쪽은 오사카(오사카성과 해자, 전망탑, 도톤보리 상점가와 게 간판, 벚나무)입니다.
+- **움직이는 요소**: 배 4척(물거품 꼬리), 날갯짓하는 갈매기 6마리, 흘러가는 구름, 흩날리는 꽃잎, 바다 거품과 반짝임, 은은하게 움직이는 카메라.
+- **이벤트 연출**: 명소 구매·키우기(충격파와 반짝이), 말 착지와 주사위(먼지), 기념품값 지불(동전이 상대에게 날아감), 동네잔치(꽃가루), 중재 편지(하트), 기 싸움 폭발(큰 펑과 화면 흔들림), 승리(불꽃놀이).
 
 ### 자동 플레이 테스트
 

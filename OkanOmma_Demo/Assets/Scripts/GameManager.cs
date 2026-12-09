@@ -319,6 +319,7 @@ namespace Okan
             var w = Players[winner];
             bool iWon = winner == Human;
             Board.LookCenter();
+            Fx.Fireworks(14f);
             yield return new WaitForSeconds(0.6f);
             string reason = _loser >= 0 ? $"{Players[_loser].ch.name} 파산!" : "마지막 라운드 종료";
             yield return UI.Say(w.ch, w.ch.city == City.Busan ? "봤나? 신혼집은 부산이다! 우리 며느리 환영한데이~" : "ほら見てみ! 신혼집은 오사카! 사위 어서 와~", 2.6f);
@@ -695,6 +696,7 @@ namespace Okan
             pl.money -= amount;
             if (to >= 0) Players[to].money += amount;
             UI.FloatText(Board.PieceWorld(from), $"-{amount}", new Color(1f, 0.4f, 0.35f));
+            if (to >= 0) Fx.Coins(Board.PieceWorld(from) - Vector3.up * 1.6f, Board.PieceWorld(to) - Vector3.up * 1.6f, amount);
             if (to >= 0) UI.FloatText(Board.PieceWorld(to), $"+{amount}", new Color(0.35f, 0.9f, 0.45f));
             UI.UpdateHud(this);
             yield return new WaitForSeconds(0.5f);
@@ -809,6 +811,7 @@ namespace Okan
                 pl.letterSent = true;
                 Gauge = Mathf.Max(0, Gauge - 30);
                 yield return UI.Say(pl.ch, pl.ch.id == 1 ? "엄마들 싸우지 마시고… 제가 쓴 중재 편지예요. 다 같이 잘 지내요!" : "두 분께 편지를 썼어요. 읽고 조금만 화해해요!", 2.2f);
+                Fx.Hearts(Board.PieceWorld(p) - Vector3.up * 1.2f);
                 Earn(p, 40, "중재 편지");
                 UI.Toast("중재 편지: 기 싸움 게이지 -30, 여비 +40", null, 2f);
             }
@@ -900,6 +903,8 @@ namespace Okan
             int amt = Mathf.Clamp(Mathf.RoundToInt(diff * 0.25f), 30, 120);
             amt = Mathf.Min(amt, Players[lead].money);
             Players[lead].money -= amt; Players[1 - lead].money += amt;
+            Fx.Blast(Vector3.zero);
+            Board.Shake(0.6f, 0.8f);
             yield return UI.Card("기 싸움 폭발!", $"두 엄마의 기 싸움이 폭발했어요!\n\n앞서던 <b>{Players[lead].ch.name}</b> 쪽이 체면값 <b>{amt}</b>을(를)\n<b>{Players[1 - lead].ch.name}</b> 쪽에 줍니다.", "알겠어요", new Color(0.9f, 0.3f, 0.2f), null, 700);
             UI.UpdateHud(this);
         }

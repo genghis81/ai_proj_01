@@ -83,8 +83,10 @@ namespace Okan
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.5f, 0.48f, 0.5f);
 
-            // 테이블
-            Prim(PrimitiveType.Cube, transform, new Vector3(0, -0.45f, 0), new Vector3(60, 0.5f, 60), new Color(0.62f, 0.45f, 0.30f));
+            // 배경(바다·부산·오사카 원경)과 연출
+            gameObject.AddComponent<Fx>();
+            var scenery = new GameObject("Scenery").AddComponent<Scenery>();
+            scenery.Build();
             // 보드 판
             Prim(PrimitiveType.Cube, transform, new Vector3(0, -0.15f, 0), new Vector3(Half * 2 + 3.4f, 0.3f, Half * 2 + 3.4f), new Color(0.98f, 0.95f, 0.86f));
 
@@ -306,6 +308,8 @@ namespace Okan
                 _dice1.localPosition = p1; _dice2.localPosition = p2;
                 yield return null;
             }
+            Fx.Dust(_dice1.position);
+            if (!single) Fx.Dust(_dice2.position);
         }
 
         public void HideDice() { _dice1.gameObject.SetActive(false); _dice2.gameObject.SetActive(false); }
@@ -421,7 +425,14 @@ namespace Okan
                 yield return null;
             }
             PlacePiece(p, to, true);
+            Fx.Poof(b + Vector3.up * 0.3f, 1.6f, new Color(1, 1, 1, 0.9f));
+            Fx.Dust(b);
+            Shake(0.15f, 0.25f);
         }
+
+        // 카메라 흔들림
+        float _shakeAmp, _shakeEnd, _shakeDur = 1;
+        public void Shake(float amp, float dur) { _shakeAmp = amp; _shakeDur = dur; _shakeEnd = Time.time + dur; }
 
         public void PlayAnim(int p, string kind)
         {
@@ -461,8 +472,15 @@ namespace Okan
             t.localPosition = basePos;
         }
 
+        readonly int[] _shownLevel = new int[GameData.BoardSize];
+        readonly bool[] _shownFest = new bool[GameData.BoardSize];
+
         public void SetBuilding(int tile, int level, Color ownerColor, bool festival)
         {
+            // 단계가 올라가면 반짝이 연출, 잔치가 새로 열리면 꽃가루
+            if (level > _shownLevel[tile]) Fx.Build(TilePos(tile), ownerColor);
+            if (festival && !_shownFest[tile]) Fx.Confetti(TilePos(tile) + Vector3.up * 0.5f);
+            _shownLevel[tile] = level; _shownFest[tile] = festival;
             if (_buildings[tile] != null) Destroy(_buildings[tile]);
             _buildings[tile] = null;
             if (_festival[tile] != null) Destroy(_festival[tile]);
@@ -531,11 +549,12 @@ namespace Okan
             while (k < 0.35f)
             {
                 k += Time.deltaTime;
+                if (t == null) yield break;
                 float s = Mathf.Sin(Mathf.Clamp01(k / 0.35f) * Mathf.PI * 0.75f) / Mathf.Sin(Mathf.PI * 0.75f);
                 t.localScale = target * Mathf.LerpUnclamped(0.1f, 1f, s);
                 yield return null;
             }
-            t.localScale = target;
+            if (t != null) t.localScale = target;
         }
 
         public void SetHighlights(IEnumerable<int> tiles)
@@ -557,8 +576,11 @@ namespace Okan
             float aspect = (float)Screen.width / Mathf.Max(1, Screen.height);
             float dist = aspect < 1.4f ? Mathf.Lerp(1.45f, 1f, Mathf.InverseLerp(0.5f, 1.4f, aspect)) : 1f;
             _camLook = Vector3.Lerp(_camLook, _camLookTarget, Time.deltaTime * 2f);
-            Cam.transform.position = _camLook + _camBasePos * dist + new Vector3(0, 0, -0.6f);
-            Cam.transform.LookAt(_camLook + new Vector3(0, 0, 0.9f));
+            // 은은하게 숨 쉬는 카메라 + 흔들림
+            var sway = new Vector3(Mathf.Sin(Time.time * 0.23f) * 0.35f, Mathf.Sin(Time.time * 0.31f) * 0.15f, 0);
+            if (Time.time < _shakeEnd) sway += UnityEngine.Random.insideUnitSphere * _shakeAmp * ((_shakeEnd - Time.time) / _shakeDur);
+            Cam.transform.position = _camLook + _camBasePos * dist + new Vector3(0, 0, -0.6f) + sway;
+            Cam.transform.LookAt(_camLook + new Vector3(0, 0, 0.9f) + sway * 0.3f);
 
             float pulse = (Mathf.Sin(Time.time * 6f) + 1) * 0.5f;
             for (int i = 0; i < 20; i++)

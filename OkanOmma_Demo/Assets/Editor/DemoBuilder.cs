@@ -30,6 +30,20 @@ public static class DemoBuilder
         lit.SetFloat("_Glossiness", 0.2f);
         AssetDatabase.CreateAsset(lit, "Assets/Resources/Materials/Lit.mat");
 
+        // 연출용 파티클 머티리얼 (NAS 이펙트 텍스처)
+        var alpha = Shader.Find("Legacy Shaders/Particles/Alpha Blended");
+        var add = Shader.Find("Legacy Shaders/Particles/Additive");
+        foreach (var (fxName, tex, additive) in new[] {
+            ("FxSparkle", "b_particle001", true), ("FxGlow", "b_petal001", true), ("FxPetal", "b_petal001", false),
+            ("FxFoam", "b_wave001", false), ("FxRing", "b_circle003", true), ("FxPoof", "b_explode001", false),
+            ("FxSmoke", "b_smoke003", false), ("FxHeart", "b_heart001", true), ("FxSplash", "b_water_003", false) })
+        {
+            var m = new Material(additive ? add : alpha);
+            m.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/NAS/Effects/{tex}.png");
+            m.SetColor("_TintColor", new Color(0.5f, 0.5f, 0.5f, 0.5f));
+            AssetDatabase.CreateAsset(m, $"Assets/Resources/Materials/{fxName}.mat");
+        }
+
         var charShader = Shader.Find("Legacy Shaders/Transparent/Cutout/Diffuse");
         foreach (var (name, folder) in Models)
         {
